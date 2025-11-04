@@ -163,6 +163,6 @@ def render():
     st.markdown("""
     <div style='text-align: center; color: #666;'>
         <p>Desarrollado con ❤️ usando Python y Streamlit</p>
-        <p>Procesamiento de Datos para Machine Learning - 2024</p>
+        <p>Procesamiento de Datos para Machine Learning - 2025</p>
     </div>
     """, unsafe_allow_html=True)
