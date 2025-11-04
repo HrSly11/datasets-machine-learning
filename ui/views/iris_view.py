@@ -1,5 +1,5 @@
 """
-Vista Student - Interfaz para el ejercicio del dataset Student Performance
+Vista Iris - Interfaz para el ejercicio del dataset Iris
 VERSIÓN SIN DUPLICADOS
 """
 import streamlit as st
@@ -14,66 +14,49 @@ from ui.components import sidebar, metrics, charts, tables
 
 
 def render():
-    """Renderiza la vista completa del ejercicio Student Performance"""
+    """Renderiza la vista completa del ejercicio Iris"""
     
     # Título de la página
-    st.title("📚 Dataset Student Performance - Predicción de Notas")
+    st.title("🌸 Dataset Iris - Clasificación de Especies")
     st.markdown("---")
     
     # Descripción del ejercicio
     with st.expander("📋 Descripción del Ejercicio", expanded=False):
         st.markdown("""
         ### Objetivo
-        Procesar los datos de estudiantes para predecir la nota final (G3).
+        Implementar un flujo completo de preprocesamiento y visualizar resultados.
         
         ### Dataset
-        Contiene información sobre el rendimiento académico de estudiantes, incluyendo:
-        - **G1, G2**: Notas del primer y segundo periodo
-        - **G3**: Nota final (variable objetivo)
-        - **school**: Escuela (GP o MS)
-        - **sex**: Sexo del estudiante
-        - **age**: Edad
-        - **address**: Tipo de dirección (urbana o rural)
-        - **studytime**: Tiempo de estudio semanal
-        - **failures**: Número de fallos previos
-        - **absences**: Número de ausencias
+        Dataset clásico de clasificación de flores Iris con:
+        - **sepal length (cm)**: Longitud del sépalo
+        - **sepal width (cm)**: Ancho del sépalo
+        - **petal length (cm)**: Longitud del pétalo
+        - **petal width (cm)**: Ancho del pétalo
+        - **target**: Especie (0=Setosa, 1=Versicolor, 2=Virginica)
+        
+        ### Características
+        - 150 muestras (50 por cada especie)
+        - 4 características numéricas
+        - 3 clases balanceadas
+        - Sin valores faltantes
         
         ### Las 6 Etapas del Procesamiento
-        1. ✅ **Carga y Exploración**: Importar datos y análisis inicial
-        2. ✅ **Limpieza**: Eliminar duplicados y valores inconsistentes
-        3. ✅ **Codificación**: One-Hot Encoding de variables categóricas
-        4. ✅ **Normalización**: MinMax Scaling (0-1)
-        5. ✅ **División**: Split 80/20
-        6. ✅ **Resultados**: Análisis de correlación G1-G2-G3
+        1. ✅ **Carga y Exploración**: Cargar desde sklearn.datasets
+        2. ✅ **Limpieza**: Verificar calidad de datos
+        3. ✅ **Codificación**: No necesaria (todo numérico)
+        4. ✅ **Normalización**: StandardScaler
+        5. ✅ **División**: Split 70/30 estratificado
+        6. ✅ **Resultados**: Visualizaciones y métricas
         """)
     
     # Sidebar con opciones
     st.sidebar.title("⚙️ Configuración")
     
-    # Opciones de procesamiento (modificadas para 80/20)
-    st.sidebar.markdown("### ⚙️ Opciones de Procesamiento")
-    
-    options = {
-        'test_size': st.sidebar.slider(
-            "Tamaño del conjunto de prueba (%)",
-            min_value=10,
-            max_value=40,
-            value=20,
-            step=5,
-            help="Porcentaje de datos reservados para testing"
-        ) / 100,
-        
-        'random_state': st.sidebar.number_input(
-            "Random State",
-            min_value=0,
-            max_value=999,
-            value=42,
-            help="Semilla para reproducibilidad"
-        )
-    }
+    # Opciones de procesamiento
+    options = sidebar.render_processing_options()
     
     # Botón de ejecución
-    execute = sidebar.render_execution_button("🚀 Procesar Dataset Student", key="exec_student")
+    execute = sidebar.render_execution_button("🚀 Procesar Dataset Iris", key="exec_iris")
     
     # Información del proyecto
     sidebar.render_info()
@@ -81,268 +64,244 @@ def render():
     # ========== 6 TABS PARA LAS 6 ETAPAS ==========
     tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
         "1️⃣ Carga y Exploración",
-        "2️⃣ Limpieza de Datos",
+        "2️⃣ Verificación de Datos",
         "3️⃣ Codificación",
-        "4️⃣ Normalización",
+        "4️⃣ Estandarización",
         "5️⃣ División Train/Test",
-        "6️⃣ Análisis de Correlación"
+        "6️⃣ Visualizaciones"
     ])
     
     # Estado de la aplicación
-    if 'student_processed' not in st.session_state:
-        st.session_state.student_processed = False
+    if 'iris_processed' not in st.session_state:
+        st.session_state.iris_processed = False
     
     # Si no se ha ejecutado el procesamiento
-    if not execute and not st.session_state.student_processed:
+    if not execute and not st.session_state.iris_processed:
         with tab1:
             st.info("👈 Configura las opciones en el sidebar y presiona el botón para comenzar el procesamiento")
         return
     
     # Importar la lógica del ejercicio
     try:
-        from core.exercises import student
+        from core.exercises import iris
         
         # Ejecutar el procesamiento
-        with st.spinner("🔄 Procesando dataset Student Performance..."):
-            results = student.process_student(
+        with st.spinner("🔄 Procesando dataset Iris..."):
+            results = iris.process_iris(
                 test_size=options['test_size'],
                 random_state=int(options['random_state'])
             )
         
-        st.session_state.student_processed = True
+        st.session_state.iris_processed = True
         st.success("✅ Procesamiento completado exitosamente")
         
         # ========== TAB 1: CARGA Y EXPLORACIÓN (ETAPAS 1-2) ==========
         with tab1:
-            st.markdown("## 📥 ETAPA 1-2: Carga y Exploración Inicial")
-            st.markdown("*Importación del dataset y análisis exploratorio de datos*")
+            st.markdown("## 📥 ETAPA 1-2: Carga desde sklearn y Exploración")
+            st.markdown("*Dataset cargado directamente desde sklearn.datasets.load_iris()*")
             st.markdown("---")
             
-            # Métricas del dataset original
+            st.info("""
+            🌸 **Dataset Iris (Ronald Fisher, 1936)**
+            
+            Uno de los datasets más famosos en Machine Learning, usado para:
+            clasificación multiclase, análisis de patrones, y evaluación de algoritmos.
+            """)
+            
+            # Métricas del dataset
             metrics.show_dataset_metrics(results['df_original'], "📊 Métricas Generales")
             
             st.markdown("---")
             
-            # Vista previa del dataset
+            # Vista previa
             tables.show_dataframe_preview(results['df_original'], "👀 Vista Previa de Datos", n_rows=10)
             
             st.markdown("---")
             
-            # Estadísticas descriptivas (SOLO UNA VEZ)
-            st.markdown("### 📈 Estadísticas Descriptivas")
-            st.dataframe(results['df_original'].describe(), use_container_width=True)
+            # Información de las especies
+            st.markdown("### 🌸 Distribución de Especies")
             
-            st.markdown("---")
-            
-            # Resumen categórico
-            tables.show_categorical_summary(results['df_original'])
-            
-            st.markdown("---")
-            
-            # Distribución de la variable objetivo
-            st.markdown("### 🎯 Distribución de Notas Finales (G3)")
-            charts.plot_distribution(results['df_original'], 'G3', bins=20)
-        
-        # ========== TAB 2: LIMPIEZA (ETAPA 3) ==========
-        with tab2:
-            st.markdown("## 🧹 ETAPA 3: Limpieza de Datos")
-            st.markdown("*Eliminación de duplicados y valores inconsistentes*")
-            st.markdown("---")
-            
-            # Paso 1: Duplicados
-            st.markdown("### 🔄 Paso 1: Eliminación de Duplicados")
-            dup_count = results['df_original'].duplicated().sum()
-            
-            if dup_count > 0:
-                st.warning(f"⚠️ Se encontraron {dup_count} filas duplicadas ({dup_count/len(results['df_original'])*100:.2f}% del total)")
-            else:
-                st.success("✅ No se encontraron filas duplicadas")
-            
-            st.markdown("---")
-            
-            # Paso 2: Valores nulos
-            st.markdown("### 💉 Paso 2: Verificación de Valores Nulos")
-            
-            col1, col2 = st.columns(2)
-            
-            with col1:
-                st.markdown("#### 📊 Dataset Original")
-                null_count = results['df_original'].isnull().sum().sum()
-                st.metric("Total de Valores Nulos", null_count)
-                if null_count == 0:
-                    st.success("✅ No hay valores nulos")
-            
-            with col2:
-                st.markdown("#### ✅ Dataset Limpio")
-                null_count_clean = results['df_cleaned'].isnull().sum().sum()
-                st.metric("Total de Valores Nulos", null_count_clean)
-                if null_count_clean == 0:
-                    st.success("✅ Limpieza exitosa")
-            
-            st.markdown("---")
-            
-            # Paso 3: Valores inconsistentes
-            st.markdown("### 🎯 Paso 3: Validación de Rangos de Notas")
-            
-            st.info("""
-            **Validación realizada:**
-            - Verificar que G1, G2, G3 estén en el rango válido [0-20]
-            - Eliminar registros con valores fuera de rango
-            - Asegurar coherencia en los datos
-            """)
-            
-            # Verificar que las notas estén en rango
-            valid_g1 = ((results['df_cleaned']['G1'] >= 0) & (results['df_cleaned']['G1'] <= 20)).all()
-            valid_g2 = ((results['df_cleaned']['G2'] >= 0) & (results['df_cleaned']['G2'] <= 20)).all()
-            valid_g3 = ((results['df_cleaned']['G3'] >= 0) & (results['df_cleaned']['G3'] <= 20)).all()
+            species_names = {0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'}
+            target_df = results['df_original'].copy()
+            target_df['species'] = target_df['target'].map(species_names)
             
             col1, col2, col3 = st.columns(3)
             
-            with col1:
-                if valid_g1:
-                    st.success("✅ **G1** en rango [0-20]")
-                else:
-                    st.error("❌ **G1** fuera de rango")
+            for idx, (col, species) in enumerate(zip([col1, col2, col3], species_names.values())):
+                with col:
+                    count = (target_df['target'] == idx).sum()
+                    st.metric(
+                        f"🌸 {species}",
+                        f"{count} muestras",
+                        f"{count/len(target_df)*100:.1f}%"
+                    )
             
-            with col2:
-                if valid_g2:
-                    st.success("✅ **G2** en rango [0-20]")
-                else:
-                    st.error("❌ **G2** fuera de rango")
-            
-            with col3:
-                if valid_g3:
-                    st.success("✅ **G3** en rango [0-20]")
-                else:
-                    st.error("❌ **G3** fuera de rango")
+            st.success("✅ Dataset perfectamente balanceado: 50 muestras por cada especie")
             
             st.markdown("---")
             
-            # Comparación antes/después
-            tables.show_comparison_table(results['df_original'], results['df_cleaned'], "Original", "Limpio")
+            # Estadísticas descriptivas
+            st.markdown("### 📈 Estadísticas Descriptivas")
+            st.dataframe(results['df_original'].drop('target', axis=1).describe(), use_container_width=True)
         
-        # ========== TAB 3: CODIFICACIÓN (ETAPA 4) ==========
-        with tab3:
-            st.markdown("## 🔢 ETAPA 4: Codificación de Variables Categóricas")
-            st.markdown("*Transformación usando One-Hot Encoding*")
+        # ========== TAB 2: VERIFICACIÓN (ETAPA 3) ==========
+        with tab2:
+            st.markdown("## 🧹 ETAPA 3: Verificación de Calidad de Datos")
+            st.markdown("*El dataset Iris es limpio por defecto, pero verificamos su calidad*")
             st.markdown("---")
             
-            st.info("""
-            **One-Hot Encoding** crea columnas binarias (0 o 1) para cada categoría:
-            - Cada valor único se convierte en una nueva columna
-            - Se usa `drop_first=True` para evitar multicolinealidad
-            - Ideal para variables nominales sin orden
-            
-            **Ejemplo:** 
-            - `school` → `school_GP`, `school_MS`
-            - `sex` → `sex_M`, `sex_F`
+            st.success("""
+            ✅ **El dataset Iris es uno de los más limpios en ML** porque fue cuidadosamente
+            curado por Ronald Fisher y se usa específicamente para enseñanza.
             """)
             
             st.markdown("---")
             
-            # Comparación antes/después
-            st.markdown("### 📊 Comparación: Antes vs Después")
+            # Verificación de valores nulos y duplicados
+            st.markdown("### 💉 Verificación de Integridad")
+            
+            col1, col2, col3, col4 = st.columns(4)
+            
+            with col1:
+                null_count = results['df_original'].isnull().sum().sum()
+                st.metric("Valores Nulos", null_count)
+                if null_count == 0:
+                    st.success("✅ Perfecto")
+            
+            with col2:
+                dup_count = results['df_original'].duplicated().sum()
+                st.metric("Duplicados", dup_count)
+                if dup_count == 0:
+                    st.success("✅ Perfecto")
+            
+            with col3:
+                st.metric("Registros", len(results['df_original']))
+            
+            with col4:
+                st.metric("Características", len(results['df_original'].columns) - 1)
+            
+            st.markdown("---")
+            
+            # Detección de outliers
+            st.markdown("### 🎯 Análisis de Outliers (Boxplots)")
+            
+            feature_cols = [col for col in results['df_original'].columns if col != 'target']
+            charts.plot_boxplot(results['df_original'], feature_cols)
+            
+            st.info("Algunos outliers son visibles pero son valores válidos, no errores de medición.")
+        
+        # ========== TAB 3: CODIFICACIÓN (ETAPA 4) ==========
+        with tab3:
+            st.markdown("## 🔢 ETAPA 4: Codificación de Variables")
+            st.markdown("*Análisis de la necesidad de codificación*")
+            st.markdown("---")
+            
+            st.success("""
+            ✅ **No se requiere codificación**
+            
+            El dataset Iris ya tiene todas sus variables en formato numérico:
+            - Las 4 características son medidas en centímetros (float)
+            - La variable target es numérica (0, 1, 2)
+            - No hay variables categóricas de texto
+            """)
+            
+            st.markdown("---")
+            
+            # Análisis de tipos de datos
+            st.markdown("### 🏷️ Tipos de Datos")
             
             col1, col2 = st.columns(2)
             
             with col1:
-                st.markdown("#### 📝 Datos Originales")
-                st.metric("Columnas Totales", len(results['df_cleaned'].columns))
-                categorical_cols = results['df_cleaned'].select_dtypes(include=['object']).columns.tolist()
-                st.metric("Variables Categóricas", len(categorical_cols))
+                st.markdown("#### 📊 Resumen de Tipos")
+                numeric_count = len(results['df_original'].select_dtypes(include=['float64', 'int64']).columns)
+                categorical_count = len(results['df_original'].select_dtypes(include=['object', 'category']).columns)
                 
-                tables.show_dataframe_preview(results['df_cleaned'], n_rows=5)
+                st.metric("Variables Numéricas", numeric_count)
+                st.metric("Variables Categóricas", categorical_count)
+                
+                if categorical_count == 0:
+                    st.success("✅ Todas numéricas")
             
             with col2:
-                st.markdown("#### 🎯 Datos Codificados")
-                st.metric("Columnas Totales", len(results['df_encoded'].columns))
-                st.metric("Variables Categóricas", 0)
-                st.success("✅ Todas las variables son numéricas")
+                st.markdown("#### 🎯 Variable Target")
+                st.info("""
+                **Codificación de especies:**
+                - 0 = Setosa
+                - 1 = Versicolor
+                - 2 = Virginica
                 
-                tables.show_dataframe_preview(results['df_encoded'], n_rows=5)
-            
-            st.markdown("---")
-            
-            st.success(f"""
-            ✅ **Transformación completada:**
-            - Columnas originales: {len(results['df_cleaned'].columns)}
-            - Columnas después de encoding: {len(results['df_encoded'].columns)}
-            - Columnas añadidas: {len(results['df_encoded'].columns) - len(results['df_cleaned'].columns)}
-            """)
+                Ya viene codificada en el dataset.
+                """)
         
-        # ========== TAB 4: NORMALIZACIÓN (ETAPA 5) ==========
+        # ========== TAB 4: ESTANDARIZACIÓN (ETAPA 5) ==========
         with tab4:
-            st.markdown("## 📏 ETAPA 5: Normalización de Variables Numéricas")
-            st.markdown("*Escalado a rango [0, 1] usando MinMaxScaler*")
+            st.markdown("## 📏 ETAPA 5: Estandarización con StandardScaler")
+            st.markdown("*Transformación a media=0 y desviación estándar=1*")
             st.markdown("---")
             
             st.info("""
-            **MinMaxScaler** transforma las variables al rango [0, 1]:
-            - **Fórmula:** `x_scaled = (x - x_min) / (x_max - x_min)`
-            - **Resultado:** Todos los valores quedan entre 0 y 1
-            - **Ventaja:** Mantiene la forma de la distribución original
+            **StandardScaler** es ideal para Iris porque:
+            - Las características tienen diferentes escalas
+            - Los algoritmos ML (KNN, SVM) son sensibles a la escala
             
-            **Variables normalizadas:** age, absences, G1, G2, y todas las columnas one-hot
+            **Fórmula:** `z = (x - μ) / σ`
             """)
             
             st.markdown("---")
             
-            # Comparación estadística
+            # Comparación de estadísticas
             st.markdown("### 📊 Comparación de Estadísticas")
             
             col1, col2 = st.columns(2)
             
-            # Seleccionar algunas columnas para mostrar
-            sample_cols = [col for col in ['age', 'absences', 'G1', 'G2'] if col in results['df_encoded'].columns][:4]
+            feature_cols = [col for col in results['df_original'].columns if col != 'target']
             
             with col1:
-                st.markdown("#### 📈 Antes de Normalizar")
-                if sample_cols:
-                    st.dataframe(
-                        results['df_encoded'][sample_cols].describe(),
-                        use_container_width=True
-                    )
+                st.markdown("#### 📈 Datos Originales")
+                st.dataframe(
+                    results['df_original'][feature_cols].describe(),
+                    use_container_width=True
+                )
+                st.caption("Nota: Medias y desviaciones varían")
             
             with col2:
-                st.markdown("#### ✅ Después de Normalizar")
-                if sample_cols:
-                    st.dataframe(
-                        results['df_normalized'][sample_cols].describe(),
-                        use_container_width=True
-                    )
-            
-            st.success("✅ Todos los valores ahora están entre 0 y 1 (min=0, max=1)")
+                st.markdown("#### ✅ Datos Estandarizados")
+                st.dataframe(
+                    results['df_standardized'][feature_cols].describe(),
+                    use_container_width=True
+                )
+                st.caption("Nota: Media ≈ 0 y Std ≈ 1")
             
             st.markdown("---")
             
             # Comparación visual
             st.markdown("### 📉 Comparación Visual")
             
-            if sample_cols:
-                selected_col = st.selectbox(
-                    "Selecciona una variable para comparar:",
-                    sample_cols,
-                    key="norm_compare_student"
+            selected_feature = st.selectbox(
+                "Selecciona una característica:",
+                feature_cols,
+                key="std_compare_iris"
+            )
+            
+            if selected_feature:
+                charts.plot_before_after_comparison(
+                    results['df_original'],
+                    results['df_standardized'],
+                    selected_feature
                 )
-                
-                if selected_col:
-                    charts.plot_before_after_comparison(
-                        results['df_encoded'],
-                        results['df_normalized'],
-                        selected_col
-                    )
         
         # ========== TAB 5: DIVISIÓN (ETAPA 6) ==========
         with tab5:
             st.markdown("## ✂️ ETAPA 6: División en Conjuntos de Entrenamiento y Prueba")
-            st.markdown("*Separación 80/20 para entrenar y evaluar modelos*")
+            st.markdown("*Split 70/30 con estratificación por especies*")
             st.markdown("---")
             
             st.info(f"""
-            **Configuración de la división:**
+            **Configuración:**
             - **Entrenamiento:** {(1-options['test_size'])*100:.0f}% ({len(results['X_train'])} muestras)
             - **Prueba:** {options['test_size']*100:.0f}% ({len(results['X_test'])} muestras)
-            - **Estratificación:** No aplicada (G3 es variable continua)
+            - **Estratificación:** ✅ Activada
             - **Random State:** {int(options['random_state'])}
             """)
             
@@ -357,7 +316,7 @@ def render():
             st.markdown("---")
             
             # Vista previa de conjuntos
-            st.markdown("### 👀 Vista Previa de los Conjuntos")
+            st.markdown("### 👀 Vista Previa")
             
             col1, col2 = st.columns(2)
             
@@ -373,125 +332,122 @@ def render():
             
             st.markdown("---")
             
-            # Distribución de notas
-            st.markdown("### 📊 Distribución de Notas Finales (G3)")
+            # Distribución de especies
+            st.markdown("### 🌸 Distribución de Especies")
+            
+            species_names = {0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'}
             
             col1, col2 = st.columns(2)
             
             with col1:
-                charts.plot_distribution(results['y_train'].to_frame(name='G3'), 'G3', bins=20)
+                y_train_df = results['y_train'].to_frame(name='target')
+                y_train_df['species'] = y_train_df['target'].map(species_names)
+                charts.plot_categorical_distribution(y_train_df, 'species')
             
             with col2:
-                charts.plot_distribution(results['y_test'].to_frame(name='G3'), 'G3', bins=20)
+                y_test_df = results['y_test'].to_frame(name='target')
+                y_test_df['species'] = y_test_df['target'].map(species_names)
+                charts.plot_categorical_distribution(y_test_df, 'species')
+            
+            st.success("✅ La estratificación mantiene proporciones similares")
         
-        # ========== TAB 6: ANÁLISIS DE CORRELACIÓN (RETO ADICIONAL) ==========
+        # ========== TAB 6: VISUALIZACIONES (REQUERIDO) ==========
         with tab6:
-            st.markdown("## 📊 RETO ADICIONAL: Análisis de Correlación entre Notas")
-            st.markdown("*Análisis de la relación entre G1, G2 y G3*")
+            st.markdown("## 📊 ETAPA 6: Visualizaciones y Resultados Finales")
+            st.markdown("*Gráficos requeridos y análisis completo*")
             st.markdown("---")
             
-            st.info("""
-            🎯 **Objetivo del reto:** Analizar la correlación entre las notas G1, G2 y G3.
+            # GRÁFICO REQUERIDO
+            st.markdown("### 🎯 Gráfico Requerido: Sepal Length vs Petal Length")
             
-            Esto nos permite entender:
-            - ¿Qué tan relacionadas están las notas entre períodos?
-            - ¿Son G1 y G2 buenos predictores de G3?
-            - ¿Existe una progresión lineal en las notas?
+            st.info("""
+            📋 **Requisito del ejercicio:**
+            Graficar la distribución de dos características (sepal length vs petal length) 
+            diferenciadas por clase (target).
             """)
             
-            # Análisis detallado G1, G2, G3
-            if all(col in results['df_original'].columns for col in ['G1', 'G2', 'G3']):
-                st.markdown("### 📈 Matriz de Correlación G1-G2-G3")
-                
-                import pandas as pd
-                correlation = results['df_original'][['G1', 'G2', 'G3']].corr()
-                
-                # Mostrar matriz
-                st.dataframe(correlation.style.background_gradient(cmap='coolwarm', axis=None), use_container_width=True)
-                
-                st.markdown("---")
-                
-                # Interpretación
-                st.markdown("### 💡 Interpretación")
-                
-                g1_g2 = correlation.loc['G1', 'G2']
-                g1_g3 = correlation.loc['G1', 'G3']
-                g2_g3 = correlation.loc['G2', 'G3']
-                
-                col1, col2, col3 = st.columns(3)
-                
-                with col1:
-                    st.metric("Correlación G1-G2", f"{g1_g2:.3f}")
-                    if g1_g2 > 0.7:
-                        st.success("✅ Alta")
-                    elif g1_g2 > 0.4:
-                        st.info("📊 Moderada")
-                    else:
-                        st.warning("⚠️ Baja")
-                
-                with col2:
-                    st.metric("Correlación G1-G3", f"{g1_g3:.3f}")
-                    if g1_g3 > 0.7:
-                        st.success("✅ Alta")
-                    elif g1_g3 > 0.4:
-                        st.info("📊 Moderada")
-                    else:
-                        st.warning("⚠️ Baja")
-                
-                with col3:
-                    st.metric("Correlación G2-G3", f"{g2_g3:.3f}")
-                    if g2_g3 > 0.7:
-                        st.success("✅ Alta")
-                    elif g2_g3 > 0.4:
-                        st.info("📊 Moderada")
-                    else:
-                        st.warning("⚠️ Baja")
-                
-                st.markdown("---")
-                
-                # Conclusión
-                st.markdown("### 📝 Conclusión")
-                
-                if g2_g3 > 0.8:
-                    st.success(f"""
-                    ✅ **Correlación muy alta entre G2 y G3 ({g2_g3:.3f})**
-                    - G2 es un excelente predictor de la nota final
-                    - Los estudiantes tienden a mantener su rendimiento
-                    """)
-                elif g2_g3 > 0.5:
-                    st.info(f"""
-                    📊 **Correlación moderada-alta entre G2 y G3 ({g2_g3:.3f})**
-                    - G2 tiene influencia en la nota final
-                    - Existe cierta variabilidad en el rendimiento
-                    """)
-                else:
-                    st.warning(f"""
-                    ⚠️ **Correlación moderada-baja entre G2 y G3 ({g2_g3:.3f})**
-                    - G2 no es un predictor fuerte
-                    - Otros factores influyen significativamente
-                    """)
-                
-                st.markdown("---")
-                
-                # Gráficos de dispersión
-                st.markdown("### 📈 Relación Visual entre Notas")
-                
-                col1, col2 = st.columns(2)
-                
-                with col1:
-                    charts.plot_scatter(results['df_original'], 'G1', 'G3')
-                
-                with col2:
-                    charts.plot_scatter(results['df_original'], 'G2', 'G3')
+            # Preparar datos
+            viz_df = results['df_standardized'].copy()
+            viz_df['target'] = results['df_original']['target']
+            species_names = {0: 'Setosa', 1: 'Versicolor', 2: 'Virginica'}
+            viz_df['species'] = viz_df['target'].map(species_names)
+            
+            charts.plot_scatter(
+                viz_df,
+                'sepal length (cm)',
+                'petal length (cm)',
+                hue_col='species'
+            )
+            
+            st.success("""
+            ✅ **Observaciones:**
+            - **Setosa** es claramente separable
+            - **Versicolor** y **Virginica** tienen cierto solapamiento
+            - Ideal para clasificación
+            """)
+            
+            st.markdown("---")
+            
+            # Exploración adicional
+            st.markdown("### 📈 Exploración Adicional")
+            
+            feature_cols = [col for col in viz_df.columns if col not in ['target', 'species']]
+            
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                feature_x = st.selectbox("Eje X:", feature_cols, index=0, key="viz_x")
+            
+            with col2:
+                feature_y = st.selectbox("Eje Y:", feature_cols, index=2, key="viz_y")
+            
+            if feature_x != feature_y:
+                charts.plot_scatter(viz_df, feature_x, feature_y, hue_col='species')
+            
+            st.markdown("---")
+            
+            # Matriz de correlación
+            st.markdown("### 🔥 Matriz de Correlación")
+            
+            charts.plot_correlation_matrix(results['df_standardized'])
+            
+            st.markdown("---")
+            
+            # Resumen final
+            st.markdown("### 🎉 Resumen Final")
+            
+            col1, col2, col3, col4 = st.columns(4)
+            
+            with col1:
+                st.metric("Total Muestras", len(results['df_original']))
+            
+            with col2:
+                st.metric("Características", 4)
+            
+            with col3:
+                st.metric("Train Set", len(results['X_train']))
+            
+            with col4:
+                st.metric("Test Set", len(results['X_test']))
             
             st.markdown("---")
             
             # Botón de descarga
-            st.markdown("### 💾 Descargar Datos Procesados")
+            st.markdown("### 💾 Descargar Datos")
             
             import pandas as pd
-            final_df = pd.concat([results['X_train'], results['y_train']], axis=1)
-            sidebar.render_download_button(final_df, "student_processed.csv", "📥 Descargar Entrenamiento")
+            final_df = results['X_train'].copy()
+            final_df['target'] = results['y_train']
+            sidebar.render_download_button(final_df, "iris_processed.csv", "📥 Descargar Entrenamiento")
+            
+            st.markdown("---")
+            
+            st.success("""
+            🎉 **¡Procesamiento completado!**
+            
+            El dataset Iris ha sido procesado siguiendo las 6 etapas del preprocesamiento
+            y está listo para entrenar algoritmos de clasificación.
+            """)
     
     except Exception as e:
         st.error(f"❌ Error durante el procesamiento: {str(e)}")
