@@ -1,0 +1,4 @@
+# Este archivo mantiene la carpeta data/raw/ en Git
+# Los archivos CSV deben ser colocados aquí:
+# - titanic.csv
+# - student-mat.csv

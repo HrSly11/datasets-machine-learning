@@ -1,0 +1,5 @@
+# Este archivo mantiene la carpeta data/processed/ en Git
+# Los archivos procesados se guardarán aquí automáticamente:
+# - titanic_processed.csv
+# - student_processed.csv
+# - iris_processed.csv
